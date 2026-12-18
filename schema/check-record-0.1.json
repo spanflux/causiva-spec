@@ -1,0 +1,341 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://causiva.io/schema/check-record-0.1.json",
+  "title": "Causiva check record, v0.1",
+  "type": "object",
+  "required": [
+    "causiva",
+    "document",
+    "sources",
+    "claims",
+    "not_checked",
+    "coverage",
+    "checker",
+    "created"
+  ],
+  "properties": {
+    "causiva": {
+      "const": "0.1"
+    },
+    "document": {
+      "type": "object",
+      "required": [
+        "title"
+      ],
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "file": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "string"
+        },
+        "pages": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "document",
+              "file",
+              "web"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "file": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "retrieved": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "sha256": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "claims": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/checked_claim"
+      }
+    },
+    "not_checked": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "text",
+          "page",
+          "reason"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/$defs/kind"
+          },
+          "text": {
+            "type": "string"
+          },
+          "page": {
+            "type": "integer"
+          },
+          "reason": {
+            "enum": [
+              "source_unavailable",
+              "undecided",
+              "out_of_scope"
+            ]
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "required": [
+        "pages",
+        "kinds",
+        "found_by"
+      ],
+      "description": "what the check covered; claims outside it aren't listed",
+      "properties": {
+        "pages": {
+          "type": "string",
+          "description": "the document pages covered, e.g. 1-35 or 3-7,12"
+        },
+        "kinds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/kind"
+          }
+        },
+        "found_by": {
+          "enum": [
+            "rule",
+            "model",
+            "person",
+            "mixed"
+          ],
+          "description": "how the claims were found"
+        }
+      }
+    },
+    "checker": {
+      "type": "object",
+      "required": [
+        "name",
+        "version"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "models": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "reviewer": {
+          "type": "string"
+        }
+      }
+    },
+    "created": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "$defs": {
+    "kind": {
+      "enum": [
+        "number",
+        "quote",
+        "citation"
+      ]
+    },
+    "evidence": {
+      "type": "object",
+      "required": [
+        "source",
+        "where",
+        "quote"
+      ],
+      "properties": {
+        "source": {
+          "type": "string",
+          "description": "a source id from sources[]"
+        },
+        "where": {
+          "type": "string",
+          "description": "page, table, row and column, or section"
+        },
+        "quote": {
+          "type": "string",
+          "description": "the source's exact words or value, findable word for word in the saved source"
+        }
+      }
+    },
+    "checked_claim": {
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "text",
+        "page",
+        "result",
+        "method",
+        "evidence"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/kind"
+        },
+        "text": {
+          "type": "string",
+          "description": "the claim's exact words in the document"
+        },
+        "page": {
+          "type": "integer"
+        },
+        "cited": {
+          "type": "string",
+          "description": "the source the document gives, as written; empty if none"
+        },
+        "result": {
+          "enum": [
+            "matches",
+            "doesnt_match",
+            "no_source_found",
+            "your_input"
+          ]
+        },
+        "no_source_case": {
+          "enum": [
+            "none_given",
+            "not_found",
+            "not_in_source"
+          ]
+        },
+        "method": {
+          "enum": [
+            "exact",
+            "judged",
+            "reviewed"
+          ]
+        },
+        "judged_by": {
+          "type": "string",
+          "description": "the model or person for judged results; the reviewer, by name or role, for reviewed results"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evidence"
+          }
+        },
+        "searched": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "every place searched, for no_source_found"
+        },
+        "calculation": {
+          "type": "string",
+          "description": "shown in full when a result rests on arithmetic"
+        },
+        "finding": {
+          "type": "string",
+          "description": "one or two plain sentences for the reader"
+        },
+        "second_check": {
+          "type": "object",
+          "properties": {
+            "by": {
+              "type": "string"
+            },
+            "agrees": {
+              "type": "boolean"
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "result": {
+                "const": "no_source_found"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "no_source_case",
+              "searched"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "enum": [
+                  "judged",
+                  "reviewed"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "judged_by"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}
